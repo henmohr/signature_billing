@@ -1,0 +1,26 @@
+# OS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+
+# PHP/Composer
+vendor/
+composer.lock
+
+# Node
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Nextcloud build
+js/*.map
+css/*.map
+
+# Logs
+*.log
+
+# Tests
+.phpunit.result.cache
