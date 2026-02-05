@@ -124,6 +124,9 @@
 				<index>
 					<field>is_active</field>
 				</index>
+				<index>
+					<field>display_order</field>
+				</index>
 			</declaration>
 		</table>
 
@@ -244,6 +247,9 @@
 					<field>user_id</field>
 				</index>
 				<index>
+					<field>plan_id</field>
+				</index>
+				<index>
 					<field>status</field>
 				</index>
 				<index>
@@ -251,6 +257,9 @@
 				</index>
 				<index>
 					<field>gateway_subscription_id</field>
+				</index>
+				<index>
+					<field>payment_method_id</field>
 				</index>
 			</declaration>
 		</table>
@@ -474,6 +483,9 @@
 				<index>
 					<field>due_date</field>
 				</index>
+				<index>
+					<field>gateway_invoice_id</field>
+				</index>
 			</declaration>
 		</table>
 
@@ -556,6 +568,9 @@
 				</index>
 				<index>
 					<field>is_default</field>
+				</index>
+				<index>
+					<field>gateway_payment_method_id</field>
 				</index>
 			</declaration>
 		</table>
