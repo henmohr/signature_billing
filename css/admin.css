@@ -20,3 +20,24 @@
 	gap: 8px;
 	align-items: center;
 }
+
+.signature-billing-tabs {
+	display: flex;
+	gap: 12px;
+	margin: 8px 0 18px;
+	flex-wrap: wrap;
+}
+
+.signature-billing-tab {
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: #e2e8f0;
+	color: #0f172a;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.signature-billing-tab.active {
+	background: #0f766e;
+	color: #ffffff;
+}
