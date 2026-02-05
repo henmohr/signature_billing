@@ -29,4 +29,26 @@ class PlanMapper extends QBMapper {
 			return null;
 		}
 	}
+
+	/** @return Plan[] */
+	public function findPaged(int $limit, int $offset): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->orderBy('display_order', 'ASC')
+			->addOrderBy('id', 'ASC')
+			->setMaxResults($limit)
+			->setFirstResult($offset);
+
+		return $this->findEntities($qb);
+	}
+
+	public function countAll(): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName());
+
+		$result = $qb->executeQuery()->fetchOne();
+		return (int)$result;
+	}
 }

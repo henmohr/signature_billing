@@ -21,8 +21,16 @@ class AdminController extends Controller {
 	}
 
 	public function plans(): TemplateResponse {
-		$plans = $this->planService->listAll();
+		$perPage = 10;
+		$page = max(1, (int)$this->request->getParam('page'));
+		$total = $this->planService->countAll();
+		$totalPages = max(1, (int)ceil($total / $perPage));
+		if ($page > $totalPages) {
+			$page = $totalPages;
+		}
+		$plans = $this->planService->listPaged($perPage, ($page - 1) * $perPage);
 		$editId = (int)$this->request->getParam('edit_id');
+		$duplicateId = (int)$this->request->getParam('duplicate_id');
 		$editPlan = null;
 		$flash = null;
 		$msg = (string)$this->request->getParam('msg');
@@ -37,10 +45,24 @@ class AdminController extends Controller {
 				$editPlan = null;
 			}
 		}
+		if ($duplicateId > 0 && $editPlan === null) {
+			try {
+				$sourcePlan = $this->planService->find($duplicateId);
+				$editPlan = $this->planService->prepareDuplicate($sourcePlan);
+			} catch (\Throwable) {
+				$editPlan = null;
+			}
+		}
 		return new TemplateResponse(
 			$this->appName,
 			'admin/plans',
-			['plans' => $plans, 'editPlan' => $editPlan, 'flash' => $flash],
+			[
+				'plans' => $plans,
+				'editPlan' => $editPlan,
+				'flash' => $flash,
+				'page' => $page,
+				'totalPages' => $totalPages,
+			],
 			TemplateResponse::RENDER_AS_GUEST
 		);
 	}

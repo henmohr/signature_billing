@@ -4,24 +4,9 @@ $plans = $_['plans'] ?? [];
 $editPlan = $_['editPlan'] ?? null;
 $isEdit = $editPlan !== null;
 $flash = $_['flash'] ?? null;
+$page = max(1, (int)($_['page'] ?? 1));
+$totalPages = max(1, (int)($_['totalPages'] ?? 1));
 ?>
-
-<style>
-.signature-billing-notice {
-	padding: 10px 14px;
-	border-radius: 8px;
-	margin: 10px 0 16px;
-	font-weight: 600;
-}
-.signature-billing-notice.success {
-	background: #dcfce7;
-	color: #166534;
-}
-.signature-billing-notice.error {
-	background: #fee2e2;
-	color: #991b1b;
-}
-</style>
 
 <h2>Planos</h2>
 <?php if (is_array($flash)): ?>
@@ -85,13 +70,28 @@ $flash = $_['flash'] ?? null;
 				<td><?php p($plan->getPriceMonthly()); ?></td>
 				<td><?php p($plan->getIsActive() ? 'ativo' : 'inativo'); ?></td>
 				<td>
-					<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['edit_id' => $plan->getId()])); ?>">Editar</a>
-					<form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.deleteplan', ['id' => $plan->getId()])); ?>">
-						<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
-						<button type="submit">Excluir</button>
-					</form>
+					<span class="signature-billing-plan-actions">
+						<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['edit_id' => $plan->getId()])); ?>">Editar</a>
+						<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['duplicate_id' => $plan->getId()])); ?>">Duplicar</a>
+						<form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.deleteplan', ['id' => $plan->getId()])); ?>">
+							<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
+							<button type="submit">Excluir</button>
+						</form>
+					</span>
 				</td>
 			</tr>
 		<?php endforeach; ?>
 	</tbody>
 </table>
+
+<?php if ($totalPages > 1): ?>
+	<div class="signature-billing-plan-actions">
+		<?php if ($page > 1): ?>
+			<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['page' => $page - 1])); ?>">Anterior</a>
+		<?php endif; ?>
+		<span>Pagina <?php p((string)$page); ?> de <?php p((string)$totalPages); ?></span>
+		<?php if ($page < $totalPages): ?>
+			<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['page' => $page + 1])); ?>">Proxima</a>
+		<?php endif; ?>
+	</div>
+<?php endif; ?>

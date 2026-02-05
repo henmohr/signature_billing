@@ -24,6 +24,15 @@ class PlanService {
 		return $this->mapper->findAll();
 	}
 
+	/** @return Plan[] */
+	public function listPaged(int $limit, int $offset): array {
+		return $this->mapper->findPaged($limit, $offset);
+	}
+
+	public function countAll(): int {
+		return $this->mapper->countAll();
+	}
+
 	public function find(int $id): Plan {
 		try {
 			return $this->mapper->find($id);
@@ -87,6 +96,28 @@ class PlanService {
 	public function delete(int $id): void {
 		$plan = $this->mapper->find($id);
 		$this->mapper->delete($plan);
+	}
+
+	public function prepareDuplicate(Plan $source): Plan {
+		$plan = new Plan();
+		$plan->setPlanCode($source->getPlanCode() . '_copy');
+		$plan->setName($source->getName() . ' (copia)');
+		$plan->setDescription($source->getDescription());
+		$plan->setPriceMonthly($source->getPriceMonthly());
+		$plan->setPriceYearly($source->getPriceYearly());
+		$plan->setCurrency($source->getCurrency());
+		$plan->setDocumentsLimit($source->getDocumentsLimit());
+		$plan->setSignaturesPerDocumentLimit($source->getSignaturesPerDocumentLimit());
+		$plan->setSignaturesTotalLimit($source->getSignaturesTotalLimit());
+		$plan->setStorageLimitGb($source->getStorageLimitGb());
+		$plan->setUsersLimit($source->getUsersLimit());
+		$plan->setApiCallsLimit($source->getApiCallsLimit());
+		$plan->setFeatures($source->getFeatures());
+		$plan->setTrialDays($source->getTrialDays());
+		$plan->setIsActive($source->getIsActive());
+		$plan->setIsVisible($source->getIsVisible());
+		$plan->setDisplayOrder($source->getDisplayOrder());
+		return $plan;
 	}
 
 	private function normalizeMoney(mixed $value, string $label): string {
