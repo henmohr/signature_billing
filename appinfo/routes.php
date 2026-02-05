@@ -17,6 +17,7 @@ return [
 
 		['name' => 'admin#plans', 'url' => '/admin/plans', 'verb' => 'GET'],
 		['name' => 'admin#savePlan', 'url' => '/admin/plans', 'verb' => 'POST'],
+		['name' => 'admin#deletePlan', 'url' => '/admin/plans/{id}', 'verb' => 'POST'],
 		['name' => 'admin#subscriptions', 'url' => '/admin/subscriptions', 'verb' => 'GET'],
 		['name' => 'admin#analytics', 'url' => '/admin/analytics', 'verb' => 'GET'],
 

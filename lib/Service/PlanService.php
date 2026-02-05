@@ -12,6 +12,7 @@ use OCA\SignatureBilling\Db\Plan;
 use OCA\SignatureBilling\Db\PlanMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use DateTimeImmutable;
 
 class PlanService {
 	public function __construct(private PlanMapper $mapper) {
@@ -35,6 +36,7 @@ class PlanService {
 		if (!empty($data['id'])) {
 			$plan->setId((int)$data['id']);
 		}
+		$now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
 		$plan->setPlanCode((string)($data['plan_code'] ?? ''));
 		$plan->setName((string)($data['name'] ?? ''));
 		$plan->setDescription((string)($data['description'] ?? ''));
@@ -54,9 +56,12 @@ class PlanService {
 		$plan->setDisplayOrder((int)($data['display_order'] ?? 0));
 
 		if ($plan->getId() !== null) {
+			$plan->setUpdatedAt($now);
 			return $this->mapper->update($plan);
 		}
 
+		$plan->setCreatedAt($now);
+		$plan->setUpdatedAt($now);
 		return $this->mapper->insert($plan);
 	}
 

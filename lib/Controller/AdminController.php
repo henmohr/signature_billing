@@ -30,6 +30,12 @@ class AdminController extends Controller {
 		return new RedirectResponse($referer ?: '/index.php/settings/admin/server');
 	}
 
+	public function deletePlan(int $id): RedirectResponse {
+		$this->planService->delete($id);
+		$referer = $this->request->getHeader('Referer');
+		return new RedirectResponse($referer ?: '/index.php/settings/admin/server');
+	}
+
 	public function subscriptions(): TemplateResponse {
 		return new TemplateResponse($this->appName, 'admin/subscriptions', [], TemplateResponse::RENDER_AS_GUEST);
 	}

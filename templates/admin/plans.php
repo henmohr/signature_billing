@@ -6,6 +6,7 @@ $plans = $_['plans'] ?? [];
 <h2>Planos</h2>
 <form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.saveplan')); ?>">
 	<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
+	<input type="hidden" name="id" value="">
 	<div>
 		<label>Codigo do plano <input type="text" name="plan_code" required></label>
 		<label>Nome <input type="text" name="name" required></label>
@@ -46,6 +47,7 @@ $plans = $_['plans'] ?? [];
 			<th>Nome</th>
 			<th>Preco mensal</th>
 			<th>Status</th>
+			<th>Acoes</th>
 		</tr>
 	</thead>
 	<tbody>
@@ -56,6 +58,12 @@ $plans = $_['plans'] ?? [];
 				<td><?php p($plan->getName()); ?></td>
 				<td><?php p($plan->getPriceMonthly()); ?></td>
 				<td><?php p($plan->getIsActive() ? 'ativo' : 'inativo'); ?></td>
+				<td>
+					<form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.deleteplan', ['id' => $plan->getId()])); ?>">
+						<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
+						<button type="submit">Excluir</button>
+					</form>
+				</td>
 			</tr>
 		<?php endforeach; ?>
 	</tbody>
