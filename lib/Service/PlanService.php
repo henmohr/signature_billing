@@ -62,17 +62,17 @@ class PlanService {
 			throw new InvalidArgumentException('Moeda invalida.');
 		}
 		$plan->setCurrency($currency);
-		$plan->setDocumentsLimit((int)($data['documents_limit'] ?? 0));
-		$plan->setSignaturesPerDocumentLimit((int)($data['signatures_per_document_limit'] ?? 0));
-		$plan->setSignaturesTotalLimit((int)($data['signatures_total_limit'] ?? 0));
-		$plan->setStorageLimitGb((int)($data['storage_limit_gb'] ?? 0));
-		$plan->setUsersLimit((int)($data['users_limit'] ?? 1));
-		$plan->setApiCallsLimit((int)($data['api_calls_limit'] ?? 0));
+		$plan->setDocumentsLimit($this->ensureNonNegativeInt($data['documents_limit'] ?? 0, 'Limite de documentos'));
+		$plan->setSignaturesPerDocumentLimit($this->ensureNonNegativeInt($data['signatures_per_document_limit'] ?? 0, 'Limite de assinaturas por documento'));
+		$plan->setSignaturesTotalLimit($this->ensureNonNegativeInt($data['signatures_total_limit'] ?? 0, 'Limite total de assinaturas'));
+		$plan->setStorageLimitGb($this->ensureNonNegativeInt($data['storage_limit_gb'] ?? 0, 'Limite de armazenamento'));
+		$plan->setUsersLimit($this->ensureNonNegativeInt($data['users_limit'] ?? 1, 'Limite de usuarios'));
+		$plan->setApiCallsLimit($this->ensureNonNegativeInt($data['api_calls_limit'] ?? 0, 'Limite de API calls'));
 		$plan->setFeatures((string)($data['features'] ?? ''));
-		$plan->setTrialDays((int)($data['trial_days'] ?? 0));
+		$plan->setTrialDays($this->ensureNonNegativeInt($data['trial_days'] ?? 0, 'Trial'));
 		$plan->setIsActive(!empty($data['is_active']));
 		$plan->setIsVisible(!empty($data['is_visible']));
-		$plan->setDisplayOrder((int)($data['display_order'] ?? 0));
+		$plan->setDisplayOrder($this->ensureNonNegativeInt($data['display_order'] ?? 0, 'Ordem'));
 
 		if ($plan->getId() !== null) {
 			$plan->setUpdatedAt($now);
@@ -108,6 +108,14 @@ class PlanService {
 			return null;
 		}
 		return $this->normalizeMoney($raw, $label);
+	}
+
+	private function ensureNonNegativeInt(mixed $value, string $label): int {
+		$int = (int)$value;
+		if ($int < 0) {
+			throw new InvalidArgumentException($label . ' nao pode ser negativo.');
+		}
+		return $int;
 	}
 
 	public function seedDefaults(): int {
