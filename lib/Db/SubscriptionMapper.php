@@ -15,4 +15,45 @@ class SubscriptionMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
 		parent::__construct($db, 'libresign_subscriptions', Subscription::class);
 	}
+
+	/** @return Subscription[] */
+	public function findFiltered(array $filters, int $limit, int $offset): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->orderBy('id', 'DESC')
+			->setMaxResults($limit)
+			->setFirstResult($offset);
+
+		if (!empty($filters['user_id'])) {
+			$qb->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($filters['user_id'])));
+		}
+		if (!empty($filters['status'])) {
+			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($filters['status'])));
+		}
+		if (!empty($filters['plan_id'])) {
+			$qb->andWhere($qb->expr()->eq('plan_id', $qb->createNamedParameter((int)$filters['plan_id'], \PDO::PARAM_INT)));
+		}
+
+		return $this->findEntities($qb);
+	}
+
+	public function countFiltered(array $filters): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName());
+
+		if (!empty($filters['user_id'])) {
+			$qb->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($filters['user_id'])));
+		}
+		if (!empty($filters['status'])) {
+			$qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($filters['status'])));
+		}
+		if (!empty($filters['plan_id'])) {
+			$qb->andWhere($qb->expr()->eq('plan_id', $qb->createNamedParameter((int)$filters['plan_id'], \PDO::PARAM_INT)));
+		}
+
+		$result = $qb->executeQuery()->fetchOne();
+		return (int)$result;
+	}
 }

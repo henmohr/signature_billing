@@ -13,10 +13,16 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\IRequest;
 use OCA\SignatureBilling\Service\PlanService;
+use OCA\SignatureBilling\Service\SubscriptionService;
 use InvalidArgumentException;
 
 class AdminController extends Controller {
-	public function __construct(string $appName, IRequest $request, private PlanService $planService) {
+	public function __construct(
+		string $appName,
+		IRequest $request,
+		private PlanService $planService,
+		private SubscriptionService $subscriptionService
+	) {
 		parent::__construct($appName, $request);
 	}
 
@@ -96,7 +102,31 @@ class AdminController extends Controller {
 	}
 
 	public function subscriptions(): TemplateResponse {
-		return new TemplateResponse($this->appName, 'admin/subscriptions', [], TemplateResponse::RENDER_AS_GUEST);
+		$filters = [
+			'user_id' => trim((string)$this->request->getParam('user_id')),
+			'status' => trim((string)$this->request->getParam('status')),
+			'plan_id' => (int)$this->request->getParam('plan_id'),
+		];
+		$perPage = 10;
+		$page = max(1, (int)$this->request->getParam('page'));
+		$total = $this->subscriptionService->countFiltered($filters);
+		$totalPages = max(1, (int)ceil($total / $perPage));
+		if ($page > $totalPages) {
+			$page = $totalPages;
+		}
+		$subscriptions = $this->subscriptionService->listFiltered($filters, $perPage, ($page - 1) * $perPage);
+
+		return new TemplateResponse(
+			$this->appName,
+			'admin/subscriptions',
+			[
+				'subscriptions' => $subscriptions,
+				'filters' => $filters,
+				'page' => $page,
+				'totalPages' => $totalPages,
+			],
+			TemplateResponse::RENDER_AS_GUEST
+		);
 	}
 
 	public function analytics(): TemplateResponse {
