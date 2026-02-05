@@ -13,6 +13,7 @@ use OCA\SignatureBilling\Db\PlanMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use DateTimeImmutable;
+use InvalidArgumentException;
 
 class PlanService {
 	public function __construct(private PlanMapper $mapper) {
@@ -37,12 +38,30 @@ class PlanService {
 			$plan->setId((int)$data['id']);
 		}
 		$now = (new DateTimeImmutable())->format('Y-m-d H:i:s');
-		$plan->setPlanCode((string)($data['plan_code'] ?? ''));
-		$plan->setName((string)($data['name'] ?? ''));
+		$planCode = trim((string)($data['plan_code'] ?? ''));
+		if ($planCode === '') {
+			throw new InvalidArgumentException('Codigo do plano obrigatorio.');
+		}
+		$existing = $this->mapper->findByPlanCode($planCode);
+		if ($existing !== null && $existing->getId() !== $plan->getId()) {
+			throw new InvalidArgumentException('Codigo do plano ja existe.');
+		}
+
+		$name = trim((string)($data['name'] ?? ''));
+		if ($name === '') {
+			throw new InvalidArgumentException('Nome do plano obrigatorio.');
+		}
+
+		$plan->setPlanCode($planCode);
+		$plan->setName($name);
 		$plan->setDescription((string)($data['description'] ?? ''));
-		$plan->setPriceMonthly((string)($data['price_monthly'] ?? '0.00'));
-		$plan->setPriceYearly((string)($data['price_yearly'] ?? ''));
-		$plan->setCurrency((string)($data['currency'] ?? 'BRL'));
+		$plan->setPriceMonthly($this->normalizeMoney($data['price_monthly'] ?? '0.00', 'Preco mensal'));
+		$plan->setPriceYearly($this->normalizeOptionalMoney($data['price_yearly'] ?? '', 'Preco anual'));
+		$currency = strtoupper(trim((string)($data['currency'] ?? 'BRL')));
+		if (strlen($currency) !== 3) {
+			throw new InvalidArgumentException('Moeda invalida.');
+		}
+		$plan->setCurrency($currency);
 		$plan->setDocumentsLimit((int)($data['documents_limit'] ?? 0));
 		$plan->setSignaturesPerDocumentLimit((int)($data['signatures_per_document_limit'] ?? 0));
 		$plan->setSignaturesTotalLimit((int)($data['signatures_total_limit'] ?? 0));
@@ -68,6 +87,27 @@ class PlanService {
 	public function delete(int $id): void {
 		$plan = $this->mapper->find($id);
 		$this->mapper->delete($plan);
+	}
+
+	private function normalizeMoney(mixed $value, string $label): string {
+		$raw = trim((string)$value);
+		$raw = str_replace(',', '.', $raw);
+		if ($raw === '' || !is_numeric($raw)) {
+			throw new InvalidArgumentException($label . ' invalido.');
+		}
+		$amount = (float)$raw;
+		if ($amount < 0) {
+			throw new InvalidArgumentException($label . ' nao pode ser negativo.');
+		}
+		return number_format($amount, 2, '.', '');
+	}
+
+	private function normalizeOptionalMoney(mixed $value, string $label): ?string {
+		$raw = trim((string)$value);
+		if ($raw === '') {
+			return null;
+		}
+		return $this->normalizeMoney($raw, $label);
 	}
 
 	public function seedDefaults(): int {

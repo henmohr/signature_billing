@@ -3,9 +3,13 @@
 $plans = $_['plans'] ?? [];
 $editPlan = $_['editPlan'] ?? null;
 $isEdit = $editPlan !== null;
+$flash = $_['flash'] ?? null;
 ?>
 
 <h2>Planos</h2>
+<?php if (is_array($flash)): ?>
+	<div class="notice-<?php p($flash['type']); ?>"><?php p($flash['message']); ?></div>
+<?php endif; ?>
 <form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.saveplan')); ?>">
 	<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
 	<input type="hidden" name="id" value="<?php p($isEdit ? (string)$editPlan->getId() : ''); ?>">
