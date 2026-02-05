@@ -10,6 +10,9 @@ return [
 		['name' => 'subscription#show', 'url' => '/subscriptions/{id}', 'verb' => 'GET'],
 		['name' => 'subscription#upgrade', 'url' => '/subscriptions/{id}/upgrade', 'verb' => 'POST'],
 		['name' => 'subscription#downgrade', 'url' => '/subscriptions/{id}/downgrade', 'verb' => 'POST'],
+		['name' => 'subscription#usage', 'url' => '/subscriptions/usage', 'verb' => 'GET'],
+		['name' => 'subscription#billing', 'url' => '/subscriptions/billing', 'verb' => 'GET'],
+		['name' => 'subscription#upgradePage', 'url' => '/subscriptions/upgrade', 'verb' => 'GET'],
 
 		['name' => 'billing#paymentMethods', 'url' => '/billing/payment-methods', 'verb' => 'GET'],
 		['name' => 'billing#addPaymentMethod', 'url' => '/billing/payment-methods', 'verb' => 'POST'],
