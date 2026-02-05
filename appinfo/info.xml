@@ -16,4 +16,7 @@
 	<settings>
 		<admin>OCA\SignatureBilling\Settings\Admin</admin>
 	</settings>
+	<commands>
+		<command>OCA\SignatureBilling\Command\SeedPlans</command>
+	</commands>
 </info>

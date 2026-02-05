@@ -30,4 +30,16 @@ class Invoice extends Entity {
 	protected ?string $notes = null;
 	protected ?string $createdAt = null;
 	protected ?string $updatedAt = null;
+
+	public function getItemsArray(): array {
+		if ($this->items === null || $this->items === '') {
+			return [];
+		}
+		$data = json_decode($this->items, true);
+		return is_array($data) ? $data : [];
+	}
+
+	public function setItemsArray(array $items): void {
+		$this->items = json_encode($items);
+	}
 }

@@ -31,4 +31,16 @@ class Subscription extends Entity {
 	protected ?string $metadata = null;
 	protected ?string $createdAt = null;
 	protected ?string $updatedAt = null;
+
+	public function getMetadataArray(): array {
+		if ($this->metadata === null || $this->metadata === '') {
+			return [];
+		}
+		$data = json_decode($this->metadata, true);
+		return is_array($data) ? $data : [];
+	}
+
+	public function setMetadataArray(array $metadata): void {
+		$this->metadata = json_encode($metadata);
+	}
 }

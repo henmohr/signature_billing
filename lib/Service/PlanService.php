@@ -64,4 +64,92 @@ class PlanService {
 		$plan = $this->mapper->find($id);
 		$this->mapper->delete($plan);
 	}
+
+	public function seedDefaults(): int {
+		$existing = $this->mapper->findAll();
+		if ($existing !== []) {
+			return 0;
+		}
+
+		$defaults = [
+			[
+				'plan_code' => 'basic',
+				'name' => 'Basico',
+				'description' => 'Plano inicial para equipes pequenas.',
+				'price_monthly' => '29.00',
+				'price_yearly' => '290.00',
+				'currency' => 'BRL',
+				'documents_limit' => 50,
+				'signatures_per_document_limit' => 2,
+				'signatures_total_limit' => 0,
+				'storage_limit_gb' => 5,
+				'users_limit' => 1,
+				'api_calls_limit' => 0,
+				'trial_days' => 7,
+				'is_active' => true,
+				'is_visible' => true,
+				'display_order' => 1,
+				'features' => json_encode([
+					'api_access' => false,
+					'webhooks' => false,
+					'whitelabel' => false,
+					'priority_support' => false,
+				]),
+			],
+			[
+				'plan_code' => 'professional',
+				'name' => 'Profissional',
+				'description' => 'Plano recomendado para equipes em crescimento.',
+				'price_monthly' => '79.00',
+				'price_yearly' => '790.00',
+				'currency' => 'BRL',
+				'documents_limit' => 0,
+				'signatures_per_document_limit' => 5,
+				'signatures_total_limit' => 0,
+				'storage_limit_gb' => 50,
+				'users_limit' => 5,
+				'api_calls_limit' => 100000,
+				'trial_days' => 14,
+				'is_active' => true,
+				'is_visible' => true,
+				'display_order' => 2,
+				'features' => json_encode([
+					'api_access' => true,
+					'webhooks' => true,
+					'whitelabel' => false,
+					'priority_support' => true,
+				]),
+			],
+			[
+				'plan_code' => 'enterprise',
+				'name' => 'Empresarial',
+				'description' => 'Plano customizado para grandes operacoes.',
+				'price_monthly' => '0.00',
+				'price_yearly' => '0.00',
+				'currency' => 'BRL',
+				'documents_limit' => 0,
+				'signatures_per_document_limit' => 0,
+				'signatures_total_limit' => 0,
+				'storage_limit_gb' => 0,
+				'users_limit' => 0,
+				'api_calls_limit' => 0,
+				'trial_days' => 0,
+				'is_active' => true,
+				'is_visible' => true,
+				'display_order' => 3,
+				'features' => json_encode([
+					'api_access' => true,
+					'webhooks' => true,
+					'whitelabel' => true,
+					'priority_support' => true,
+				]),
+			],
+		];
+
+		foreach ($defaults as $planData) {
+			$this->save($planData);
+		}
+
+		return count($defaults);
+	}
 }

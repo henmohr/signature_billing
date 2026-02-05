@@ -30,4 +30,16 @@ class Plan extends Entity {
 	protected int $displayOrder = 0;
 	protected ?string $createdAt = null;
 	protected ?string $updatedAt = null;
+
+	public function getFeaturesArray(): array {
+		if ($this->features === null || $this->features === '') {
+			return [];
+		}
+		$data = json_decode($this->features, true);
+		return is_array($data) ? $data : [];
+	}
+
+	public function setFeaturesArray(array $features): void {
+		$this->features = json_encode($features);
+	}
 }
