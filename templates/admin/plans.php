@@ -1,40 +1,45 @@
 <?php
 /** @var array $_ */
 $plans = $_['plans'] ?? [];
+$editPlan = $_['editPlan'] ?? null;
+$isEdit = $editPlan !== null;
 ?>
 
 <h2>Planos</h2>
 <form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.saveplan')); ?>">
 	<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
-	<input type="hidden" name="id" value="">
+	<input type="hidden" name="id" value="<?php p($isEdit ? (string)$editPlan->getId() : ''); ?>">
 	<div>
-		<label>Codigo do plano <input type="text" name="plan_code" required></label>
-		<label>Nome <input type="text" name="name" required></label>
-		<label>Descricao <input type="text" name="description"></label>
+		<label>Codigo do plano <input type="text" name="plan_code" required value="<?php p($isEdit ? $editPlan->getPlanCode() : ''); ?>"></label>
+		<label>Nome <input type="text" name="name" required value="<?php p($isEdit ? $editPlan->getName() : ''); ?>"></label>
+		<label>Descricao <input type="text" name="description" value="<?php p($isEdit ? ($editPlan->getDescription() ?? '') : ''); ?>"></label>
 	</div>
 	<div>
-		<label>Preco mensal <input type="text" name="price_monthly" value="0.00"></label>
-		<label>Preco anual <input type="text" name="price_yearly"></label>
-		<label>Moeda <input type="text" name="currency" value="BRL"></label>
+		<label>Preco mensal <input type="text" name="price_monthly" value="<?php p($isEdit ? $editPlan->getPriceMonthly() : '0.00'); ?>"></label>
+		<label>Preco anual <input type="text" name="price_yearly" value="<?php p($isEdit ? ($editPlan->getPriceYearly() ?? '') : ''); ?>"></label>
+		<label>Moeda <input type="text" name="currency" value="<?php p($isEdit ? $editPlan->getCurrency() : 'BRL'); ?>"></label>
 	</div>
 	<div>
-		<label>Documentos <input type="number" name="documents_limit" value="0"></label>
-		<label>Assinaturas por doc <input type="number" name="signatures_per_document_limit" value="0"></label>
-		<label>Assinaturas totais <input type="number" name="signatures_total_limit" value="0"></label>
-		<label>Storage GB <input type="number" name="storage_limit_gb" value="5"></label>
-		<label>Usuarios <input type="number" name="users_limit" value="1"></label>
-		<label>API calls <input type="number" name="api_calls_limit" value="0"></label>
+		<label>Documentos <input type="number" name="documents_limit" value="<?php p($isEdit ? (string)$editPlan->getDocumentsLimit() : '0'); ?>"></label>
+		<label>Assinaturas por doc <input type="number" name="signatures_per_document_limit" value="<?php p($isEdit ? (string)$editPlan->getSignaturesPerDocumentLimit() : '0'); ?>"></label>
+		<label>Assinaturas totais <input type="number" name="signatures_total_limit" value="<?php p($isEdit ? (string)$editPlan->getSignaturesTotalLimit() : '0'); ?>"></label>
+		<label>Storage GB <input type="number" name="storage_limit_gb" value="<?php p($isEdit ? (string)$editPlan->getStorageLimitGb() : '5'); ?>"></label>
+		<label>Usuarios <input type="number" name="users_limit" value="<?php p($isEdit ? (string)$editPlan->getUsersLimit() : '1'); ?>"></label>
+		<label>API calls <input type="number" name="api_calls_limit" value="<?php p($isEdit ? (string)$editPlan->getApiCallsLimit() : '0'); ?>"></label>
 	</div>
 	<div>
-		<label>Trial (dias) <input type="number" name="trial_days" value="0"></label>
-		<label>Ordem <input type="number" name="display_order" value="0"></label>
+		<label>Trial (dias) <input type="number" name="trial_days" value="<?php p($isEdit ? (string)$editPlan->getTrialDays() : '0'); ?>"></label>
+		<label>Ordem <input type="number" name="display_order" value="<?php p($isEdit ? (string)$editPlan->getDisplayOrder() : '0'); ?>"></label>
 	</div>
 	<div>
-		<label><input type="checkbox" name="is_active" checked> Ativo</label>
-		<label><input type="checkbox" name="is_visible" checked> Visivel</label>
+		<label><input type="checkbox" name="is_active" <?php if (!$isEdit || $editPlan->getIsActive()) { print_unescaped('checked'); } ?>> Ativo</label>
+		<label><input type="checkbox" name="is_visible" <?php if (!$isEdit || $editPlan->getIsVisible()) { print_unescaped('checked'); } ?>> Visivel</label>
 	</div>
 	<div>
-		<button type="submit">Salvar plano</button>
+		<button type="submit"><?php p($isEdit ? 'Atualizar plano' : 'Salvar plano'); ?></button>
+		<?php if ($isEdit): ?>
+			<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans')); ?>">Cancelar</a>
+		<?php endif; ?>
 	</div>
 </form>
 
@@ -59,6 +64,7 @@ $plans = $_['plans'] ?? [];
 				<td><?php p($plan->getPriceMonthly()); ?></td>
 				<td><?php p($plan->getIsActive() ? 'ativo' : 'inativo'); ?></td>
 				<td>
+					<a href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', ['edit_id' => $plan->getId()])); ?>">Editar</a>
 					<form method="post" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.deleteplan', ['id' => $plan->getId()])); ?>">
 						<input type="hidden" name="requesttoken" value="<?php p($_['requesttoken']); ?>">
 						<button type="submit">Excluir</button>

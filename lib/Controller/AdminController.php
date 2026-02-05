@@ -21,7 +21,21 @@ class AdminController extends Controller {
 
 	public function plans(): TemplateResponse {
 		$plans = $this->planService->listAll();
-		return new TemplateResponse($this->appName, 'admin/plans', ['plans' => $plans], TemplateResponse::RENDER_AS_GUEST);
+		$editId = (int)$this->request->getParam('edit_id');
+		$editPlan = null;
+		if ($editId > 0) {
+			try {
+				$editPlan = $this->planService->find($editId);
+			} catch (\Throwable) {
+				$editPlan = null;
+			}
+		}
+		return new TemplateResponse(
+			$this->appName,
+			'admin/plans',
+			['plans' => $plans, 'editPlan' => $editPlan],
+			TemplateResponse::RENDER_AS_GUEST
+		);
 	}
 
 	public function savePlan(): RedirectResponse {
