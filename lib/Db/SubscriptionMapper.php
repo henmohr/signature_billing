@@ -67,23 +67,21 @@ class SubscriptionMapper extends QBMapper {
 			return [];
 		}
 
-		$subQb = $this->db->getQueryBuilder();
-		$subQb->select('user_id')
-			->selectAlias($subQb->func()->max('id'), 'max_id')
-			->from($this->getTableName())
-			->where($subQb->expr()->in('user_id', $subQb->createNamedParameter($userIds, IQueryBuilder::PARAM_STR_ARRAY)))
-			->groupBy('user_id');
-
 		$qb = $this->db->getQueryBuilder();
-		$qb->select('s.*')
-			->from($this->getTableName(), 's')
-			->innerJoin('s', '(' . $subQb->getSQL() . ')', 't', 's.user_id = t.user_id AND s.id = t.max_id');
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->in('user_id', $qb->createNamedParameter($userIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->orderBy('id', 'DESC');
 
-		foreach ($subQb->getParameters() as $key => $value) {
-			$type = $subQb->getParameterType($key);
-			$qb->setParameter($key, $value, $type);
+		$all = $this->findEntities($qb);
+		$latestByUser = [];
+		foreach ($all as $subscription) {
+			$uid = $subscription->getUserId();
+			if (!isset($latestByUser[$uid])) {
+				$latestByUser[$uid] = $subscription;
+			}
 		}
 
-		return $this->findEntities($qb);
+		return array_values($latestByUser);
 	}
 }
