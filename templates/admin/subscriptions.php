@@ -17,14 +17,23 @@ $totalPages = max(1, (int)($_['totalPages'] ?? 1));
         <a class="signature-billing-tab<?php if ($tab['route'] === $currentRoute) { print_unescaped(' active'); } ?>" href="<?php p(\OC::$server->getURLGenerator()->linkToRoute($tab['route'])); ?>"><?php p($tab['label']); ?></a>
     <?php endforeach; ?>
 </nav>
-<form method="get" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.subscriptions')); ?>">
-    <label>Usuario ou nome <input type="text" name="query" value="<?php p($filters['query']); ?>"></label>
-    <label>Status <input type="text" name="status" value="<?php p($filters['status']); ?>" placeholder="trial|active|past_due"></label>
-    <label>Plano ID <input type="number" name="plan_id" value="<?php p((string)$filters['plan_id']); ?>"></label>
-    <button type="submit">Filtrar</button>
+<form class="signature-billing-filters" method="get" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.subscriptions')); ?>">
+    <label>
+        Usuario ou nome
+        <input type="text" name="query" value="<?php p($filters['query']); ?>" placeholder="Buscar por usuario">
+    </label>
+    <label>
+        Status
+        <input type="text" name="status" value="<?php p($filters['status']); ?>" placeholder="trial | active | past_due">
+    </label>
+    <label>
+        Plano ID
+        <input type="number" name="plan_id" value="<?php p((string)$filters['plan_id']); ?>" min="0">
+    </label>
+    <button class="signature-billing-button" type="submit">Filtrar</button>
 </form>
 
-<table class="grid">
+<table class="grid signature-billing-table">
     <thead>
         <tr>
             <th>Usuario</th>
@@ -36,15 +45,40 @@ $totalPages = max(1, (int)($_['totalPages'] ?? 1));
         </tr>
     </thead>
     <tbody>
+        <?php if ($rows === []): ?>
+            <tr>
+                <td colspan="6" class="signature-billing-empty">Nenhum usuario encontrado.</td>
+            </tr>
+        <?php endif; ?>
         <?php foreach ($rows as $row): ?>
             <?php $subscription = $row['subscription']; ?>
             <tr>
-                <td><?php p($row['user']->getUID()); ?></td>
-                <td><?php p($row['user']->getDisplayName()); ?></td>
-                <td><?php p($row['plan'] ? $row['plan']->getName() : 'Sem assinatura'); ?></td>
-                <td><?php p($subscription ? $subscription->getStatus() : '-'); ?></td>
-                <td><?php p($subscription ? ($subscription->getCurrentPeriodStart() ?? '') : '-'); ?> - <?php p($subscription ? ($subscription->getCurrentPeriodEnd() ?? '') : '-'); ?></td>
-                <td><?php p($subscription ? ($subscription->getNextBillingDate() ?? '-') : '-'); ?></td>
+                <td>
+                    <div class="signature-billing-cell-title"><?php p($row['user']->getUID()); ?></div>
+                </td>
+                <td>
+                    <div class="signature-billing-cell-title"><?php p($row['user']->getDisplayName()); ?></div>
+                </td>
+                <td>
+                    <div class="signature-billing-cell-title"><?php p($row['plan'] ? $row['plan']->getName() : 'Sem assinatura'); ?></div>
+                    <?php if ($row['plan']): ?>
+                        <div class="signature-billing-cell-sub">Plano ID <?php p((string)$row['plan']->getId()); ?></div>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if ($subscription): ?>
+                        <span class="signature-billing-badge status-<?php p($subscription->getStatus()); ?>"><?php p($subscription->getStatus()); ?></span>
+                    <?php else: ?>
+                        <span class="signature-billing-badge status-none">sem</span>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div class="signature-billing-cell-title"><?php p($subscription ? ($subscription->getCurrentPeriodStart() ?? '-') : '-'); ?></div>
+                    <div class="signature-billing-cell-sub"><?php p($subscription ? ($subscription->getCurrentPeriodEnd() ?? '-') : '-'); ?></div>
+                </td>
+                <td>
+                    <div class="signature-billing-cell-title"><?php p($subscription ? ($subscription->getNextBillingDate() ?? '-') : '-'); ?></div>
+                </td>
             </tr>
         <?php endforeach; ?>
     </tbody>
