@@ -69,7 +69,7 @@ class SubscriptionMapper extends QBMapper {
 
 		$subQb = $this->db->getQueryBuilder();
 		$subQb->select('user_id')
-			->addSelect($subQb->createFunction('MAX(id) AS max_id'))
+			->selectAlias($subQb->func()->max('id'), 'max_id')
 			->from($this->getTableName())
 			->where($subQb->expr()->in('user_id', $subQb->createNamedParameter($userIds, IQueryBuilder::PARAM_STR_ARRAY)))
 			->groupBy('user_id');
