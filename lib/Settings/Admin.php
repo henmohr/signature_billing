@@ -47,10 +47,10 @@ class Admin implements ISettings {
 	}
 
 	public function getSection() {
-		return 'server';
+		return Application::APP_ID;
 	}
 
 	public function getPriority() {
-		return 85;
+		return 100;
 	}
 }
