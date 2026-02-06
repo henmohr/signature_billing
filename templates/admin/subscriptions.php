@@ -12,6 +12,9 @@ $totalPages = max(1, (int)($_['totalPages'] ?? 1));
 ?>
 
 <h2>Assinaturas</h2>
+<div class="signature-billing-actions">
+    <a class="signature-billing-link" href="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans')); ?>">Voltar</a>
+</div>
 <nav class="signature-billing-tabs">
     <?php foreach ($tabs as $tab): ?>
         <a class="signature-billing-tab<?php if ($tab['route'] === $currentRoute) { print_unescaped(' active'); } ?>" href="<?php p(\OC::$server->getURLGenerator()->linkToRoute($tab['route'])); ?>"><?php p($tab['label']); ?></a>

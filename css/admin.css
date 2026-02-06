@@ -42,6 +42,22 @@
 	color: #ffffff;
 }
 
+.signature-billing-actions {
+	display: flex;
+	justify-content: flex-end;
+	margin: 6px 0 10px;
+}
+
+.signature-billing-link {
+	font-weight: 600;
+	color: #0f766e;
+	text-decoration: none;
+}
+
+.signature-billing-link:hover {
+	text-decoration: underline;
+}
+
 .signature-billing-filters {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
