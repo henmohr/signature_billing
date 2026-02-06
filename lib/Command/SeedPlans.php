@@ -11,7 +11,7 @@ namespace OCA\SignatureBilling\Command;
 use OCA\SignatureBilling\Service\PlanService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use OCP\Console\Command;
+use OCP\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
