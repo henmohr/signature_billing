@@ -8,7 +8,11 @@ declare(strict_types=1);
  */
 namespace OCA\SignatureBilling\Service;
 
+use DateTimeImmutable;
+use OCA\SignatureBilling\Db\Plan;
+use OCA\SignatureBilling\Db\Subscription;
 use OCA\SignatureBilling\Db\SubscriptionMapper;
+use Ramsey\Uuid\Uuid;
 
 class SubscriptionService {
 	public function __construct(private SubscriptionMapper $mapper) {
@@ -27,5 +31,35 @@ class SubscriptionService {
 	 */
 	public function findLatestByUserIds(array $userIds): array {
 		return $this->mapper->findLatestByUserIds($userIds);
+	}
+
+	public function createTrialForUser(string $userId, Plan $plan, int $days): ?Subscription {
+		if ($plan->getId() === null) {
+			return null;
+		}
+
+		$existing = $this->mapper->findLatestByUserId($userId);
+		if ($existing !== null) {
+			return null;
+		}
+
+		$now = new DateTimeImmutable();
+		$trialEnd = $now->modify('+' . $days . ' days');
+		$subscription = new Subscription();
+		$subscription->setSubscriptionUuid(Uuid::uuid4()->toString());
+		$subscription->setUserId($userId);
+		$subscription->setPlanId((int)$plan->getId());
+		$subscription->setStatus('trial');
+		$subscription->setTrialStartDate($now->format('Y-m-d H:i:s'));
+		$subscription->setTrialEndDate($trialEnd->format('Y-m-d H:i:s'));
+		$subscription->setStartDate($now->format('Y-m-d H:i:s'));
+		$subscription->setCurrentPeriodStart($now->format('Y-m-d H:i:s'));
+		$subscription->setCurrentPeriodEnd($trialEnd->format('Y-m-d H:i:s'));
+		$subscription->setBillingCycle('monthly');
+		$subscription->setAutoRenew(false);
+		$subscription->setCreatedAt($now->format('Y-m-d H:i:s'));
+		$subscription->setUpdatedAt($now->format('Y-m-d H:i:s'));
+
+		return $this->mapper->insert($subscription);
 	}
 }

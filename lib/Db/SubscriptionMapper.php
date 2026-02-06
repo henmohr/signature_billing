@@ -58,6 +58,21 @@ class SubscriptionMapper extends QBMapper {
 		return (int)$result;
 	}
 
+	public function findLatestByUserId(string $userId): ?Subscription {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($userId)))
+			->orderBy('id', 'DESC')
+			->setMaxResults(1);
+
+		try {
+			return $this->findEntity($qb);
+		} catch (\Throwable) {
+			return null;
+		}
+	}
+
 	/**
 	 * @param string[] $userIds
 	 * @return Subscription[]

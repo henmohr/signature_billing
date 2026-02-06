@@ -41,6 +41,10 @@ class PlanService {
 		}
 	}
 
+	public function findByPlanCode(string $planCode): ?Plan {
+		return $this->mapper->findByPlanCode($planCode);
+	}
+
 	public function save(array $data): Plan {
 		$plan = new Plan();
 		if (!empty($data['id'])) {
@@ -150,12 +154,31 @@ class PlanService {
 	}
 
 	public function seedDefaults(): int {
-		$existing = $this->mapper->findAll();
-		if ($existing !== []) {
-			return 0;
-		}
-
 		$defaults = [
+			[
+				'plan_code' => 'trial',
+				'name' => 'Trial',
+				'description' => 'Acesso gratuito por tempo limitado.',
+				'price_monthly' => '0.00',
+				'price_yearly' => '0.00',
+				'currency' => 'BRL',
+				'documents_limit' => 10,
+				'signatures_per_document_limit' => 2,
+				'signatures_total_limit' => 0,
+				'storage_limit_gb' => 1,
+				'users_limit' => 1,
+				'api_calls_limit' => 0,
+				'trial_days' => 30,
+				'is_active' => true,
+				'is_visible' => false,
+				'display_order' => 0,
+				'features' => json_encode([
+					'api_access' => false,
+					'webhooks' => false,
+					'whitelabel' => false,
+					'priority_support' => false,
+				]),
+			],
 			[
 				'plan_code' => 'basic',
 				'name' => 'Basico',
@@ -230,10 +253,14 @@ class PlanService {
 			],
 		];
 
+		$created = 0;
 		foreach ($defaults as $planData) {
-			$this->save($planData);
+			if ($this->mapper->findByPlanCode($planData['plan_code']) === null) {
+				$this->save($planData);
+				$created++;
+			}
 		}
 
-		return count($defaults);
+		return $created;
 	}
 }
