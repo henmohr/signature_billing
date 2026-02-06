@@ -14,6 +14,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\UserCreatedEvent;
 use OCA\SignatureBilling\Listener\UserCreatedListener;
+use OCA\SignatureBilling\Middleware\SubscriptionCheckMiddleware;
 
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'signature_billing';
@@ -27,5 +28,6 @@ class Application extends App implements IBootstrap {
 
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(UserCreatedEvent::class, UserCreatedListener::class);
+		$context->registerMiddleWare(SubscriptionCheckMiddleware::class, true);
 	}
 }
