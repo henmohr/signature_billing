@@ -13,6 +13,6 @@ use OCP\IDBConnection;
 
 class PaymentMethodMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'libresign_payment_methods', PaymentMethod::class);
+		parent::__construct($db, 'lsb_paymethods', PaymentMethod::class);
 	}
 }

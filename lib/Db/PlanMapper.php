@@ -13,7 +13,7 @@ use OCP\IDBConnection;
 
 class PlanMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'libresign_plans', Plan::class);
+		parent::__construct($db, 'lsb_plans', Plan::class);
 	}
 
 	public function findByPlanCode(string $planCode): ?Plan {

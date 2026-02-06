@@ -3,7 +3,7 @@
 	<name>signature_billing</name>
 	<tables>
 		<table>
-			<name>libresign_plans</name>
+			<name>lsb_plans</name>
 			<declaration>
 				<field>
 					<name>id</name>
@@ -131,7 +131,7 @@
 		</table>
 
 		<table>
-			<name>libresign_subscriptions</name>
+			<name>lsb_subs</name>
 			<declaration>
 				<field>
 					<name>id</name>
@@ -265,7 +265,7 @@
 		</table>
 
 		<table>
-			<name>libresign_usage_tracking</name>
+			<name>lsb_usage</name>
 			<declaration>
 				<field>
 					<name>id</name>
@@ -361,7 +361,7 @@
 		</table>
 
 		<table>
-			<name>libresign_invoices</name>
+			<name>lsb_invoices</name>
 			<declaration>
 				<field>
 					<name>id</name>
@@ -490,7 +490,7 @@
 		</table>
 
 		<table>
-			<name>libresign_payment_methods</name>
+			<name>lsb_paymethods</name>
 			<declaration>
 				<field>
 					<name>id</name>
@@ -576,7 +576,7 @@
 		</table>
 
 		<table>
-			<name>libresign_subscription_history</name>
+			<name>lsb_subhist</name>
 			<declaration>
 				<field>
 					<name>id</name>

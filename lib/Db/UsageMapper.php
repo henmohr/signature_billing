@@ -13,6 +13,6 @@ use OCP\IDBConnection;
 
 class UsageMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'libresign_usage_tracking', Usage::class);
+		parent::__construct($db, 'lsb_usage', Usage::class);
 	}
 }

@@ -13,7 +13,7 @@ use OCP\IDBConnection;
 
 class SubscriptionMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'libresign_subscriptions', Subscription::class);
+		parent::__construct($db, 'lsb_subs', Subscription::class);
 	}
 
 	/** @return Subscription[] */

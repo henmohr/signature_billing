@@ -13,6 +13,6 @@ use OCP\IDBConnection;
 
 class InvoiceMapper extends QBMapper {
 	public function __construct(IDBConnection $db) {
-		parent::__construct($db, 'libresign_invoices', Invoice::class);
+		parent::__construct($db, 'lsb_invoices', Invoice::class);
 	}
 }
