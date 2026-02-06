@@ -31,6 +31,12 @@ class Plan extends Entity {
 	protected ?string $createdAt = null;
 	protected ?string $updatedAt = null;
 
+	public function setPriceMonthly(string $priceMonthly): void {
+		// Ensure the field is always marked as updated, even for 0.00 defaults.
+		$this->markFieldUpdated('priceMonthly');
+		$this->priceMonthly = $priceMonthly;
+	}
+
 	public function getFeaturesArray(): array {
 		if ($this->features === null || $this->features === '') {
 			return [];
