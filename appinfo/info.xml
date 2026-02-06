@@ -15,6 +15,7 @@
 	</dependencies>
 	<settings>
 		<admin>OCA\SignatureBilling\Settings\Admin</admin>
+		<admin-section>OCA\SignatureBilling\Settings\Section</admin-section>
 	</settings>
 	<commands>
 		<command>OCA\SignatureBilling\Command\SeedPlans</command>
