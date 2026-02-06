@@ -40,10 +40,10 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('display_order', 'integer', ['notnull' => true, 'default' => 0]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('updated_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['plan_code']);
-			$table->addIndex(['is_active']);
-			$table->addIndex(['display_order']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_plans');
+			$table->addUniqueIndex(['plan_code'], 'uq_lsb_plans_code');
+			$table->addIndex(['is_active'], 'idx_lsb_plans_active');
+			$table->addIndex(['display_order'], 'idx_lsb_plans_order');
 		}
 
 		if (!$schema->hasTable('libresign_subscriptions')) {
@@ -69,14 +69,14 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('metadata', 'text', ['notnull' => false]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('updated_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['subscription_uuid']);
-			$table->addIndex(['user_id']);
-			$table->addIndex(['plan_id']);
-			$table->addIndex(['status']);
-			$table->addIndex(['next_billing_date']);
-			$table->addIndex(['gateway_subscription_id']);
-			$table->addIndex(['payment_method_id']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_subs');
+			$table->addUniqueIndex(['subscription_uuid'], 'uq_lsb_subs_uuid');
+			$table->addIndex(['user_id'], 'idx_lsb_subs_user');
+			$table->addIndex(['plan_id'], 'idx_lsb_subs_plan');
+			$table->addIndex(['status'], 'idx_lsb_subs_status');
+			$table->addIndex(['next_billing_date'], 'idx_lsb_subs_nextbill');
+			$table->addIndex(['gateway_subscription_id'], 'idx_lsb_subs_gateway');
+			$table->addIndex(['payment_method_id'], 'idx_lsb_subs_paymethod');
 		}
 
 		if (!$schema->hasTable('libresign_usage_tracking')) {
@@ -96,9 +96,9 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('last_reset_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('updated_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['subscription_id', 'period_start']);
-			$table->addIndex(['subscription_id']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_usage');
+			$table->addUniqueIndex(['subscription_id', 'period_start'], 'uq_lsb_usage_period');
+			$table->addIndex(['subscription_id'], 'idx_lsb_usage_sub');
 		}
 
 		if (!$schema->hasTable('libresign_invoices')) {
@@ -123,12 +123,12 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('notes', 'text', ['notnull' => false]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('updated_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['invoice_number']);
-			$table->addIndex(['subscription_id']);
-			$table->addIndex(['status']);
-			$table->addIndex(['due_date']);
-			$table->addIndex(['gateway_invoice_id']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_invoices');
+			$table->addUniqueIndex(['invoice_number'], 'uq_lsb_inv_number');
+			$table->addIndex(['subscription_id'], 'idx_lsb_inv_sub');
+			$table->addIndex(['status'], 'idx_lsb_inv_status');
+			$table->addIndex(['due_date'], 'idx_lsb_inv_due');
+			$table->addIndex(['gateway_invoice_id'], 'idx_lsb_inv_gateway');
 		}
 
 		if (!$schema->hasTable('libresign_payment_methods')) {
@@ -146,10 +146,10 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('is_active', 'boolean', ['notnull' => true, 'default' => true]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
 			$table->addColumn('updated_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['user_id']);
-			$table->addIndex(['is_default']);
-			$table->addIndex(['gateway_payment_method_id']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_paymethod');
+			$table->addIndex(['user_id'], 'idx_lsb_pay_user');
+			$table->addIndex(['is_default'], 'idx_lsb_pay_default');
+			$table->addIndex(['gateway_payment_method_id'], 'idx_lsb_pay_gateway');
 		}
 
 		if (!$schema->hasTable('libresign_subscription_history')) {
@@ -165,10 +165,10 @@ class Version0001Date20260205160000 extends SimpleMigrationStep {
 			$table->addColumn('description', 'text', ['notnull' => false]);
 			$table->addColumn('metadata', 'text', ['notnull' => false]);
 			$table->addColumn('created_at', 'datetime', ['notnull' => false]);
-			$table->setPrimaryKey(['id']);
-			$table->addIndex(['subscription_id']);
-			$table->addIndex(['event_type']);
-			$table->addIndex(['created_at']);
+			$table->setPrimaryKey(['id'], 'pk_lsb_hist');
+			$table->addIndex(['subscription_id'], 'idx_lsb_hist_sub');
+			$table->addIndex(['event_type'], 'idx_lsb_hist_event');
+			$table->addIndex(['created_at'], 'idx_lsb_hist_created');
 		}
 
 		return $schema;
