@@ -11,7 +11,7 @@ namespace OCA\SignatureBilling\Command;
 use OCA\SignatureBilling\Service\PlanService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
-use OCP\Command\Command;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -29,10 +29,10 @@ class SeedPlans extends Command {
 		try {
 			$created = $this->planService->seedDefaults();
 			$output->writeln('Plans created: ' . $created);
-			return 0;
+			return Command::SUCCESS;
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
 			$output->writeln('Error seeding plans: ' . $e->getMessage());
-			return 1;
+			return Command::FAILURE;
 		}
 	}
 }
