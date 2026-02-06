@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace OCA\SignatureBilling\Db;
 
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 class SubscriptionMapper extends QBMapper {
@@ -55,5 +56,34 @@ class SubscriptionMapper extends QBMapper {
 
 		$result = $qb->executeQuery()->fetchOne();
 		return (int)$result;
+	}
+
+	/**
+	 * @param string[] $userIds
+	 * @return Subscription[]
+	 */
+	public function findLatestByUserIds(array $userIds): array {
+		if ($userIds === []) {
+			return [];
+		}
+
+		$subQb = $this->db->getQueryBuilder();
+		$subQb->select('user_id')
+			->addSelect($subQb->createFunction('MAX(id) AS max_id'))
+			->from($this->getTableName())
+			->where($subQb->expr()->in('user_id', $subQb->createNamedParameter($userIds, IQueryBuilder::PARAM_STR_ARRAY)))
+			->groupBy('user_id');
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('s.*')
+			->from($this->getTableName(), 's')
+			->innerJoin('s', '(' . $subQb->getSQL() . ')', 't', 's.user_id = t.user_id AND s.id = t.max_id');
+
+		foreach ($subQb->getParameters() as $key => $value) {
+			$type = $subQb->getParameterType($key);
+			$qb->setParameter($key, $value, $type);
+		}
+
+		return $this->findEntities($qb);
 	}
 }

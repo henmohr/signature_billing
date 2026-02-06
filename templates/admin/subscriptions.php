@@ -5,8 +5,8 @@ $tabs = [
     ['label' => 'Analytics', 'route' => 'signature_billing.admin.analytics'],
 ];
 $currentRoute = 'signature_billing.admin.subscriptions';
-$subscriptions = $_['subscriptions'] ?? [];
-$filters = $_['filters'] ?? ['user_id' => '', 'status' => '', 'plan_id' => 0];
+$rows = $_['rows'] ?? [];
+$filters = $_['filters'] ?? ['query' => '', 'status' => '', 'plan_id' => 0];
 $page = max(1, (int)($_['page'] ?? 1));
 $totalPages = max(1, (int)($_['totalPages'] ?? 1));
 ?>
@@ -18,7 +18,7 @@ $totalPages = max(1, (int)($_['totalPages'] ?? 1));
     <?php endforeach; ?>
 </nav>
 <form method="get" action="<?php p(\OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.subscriptions')); ?>">
-    <label>Usuario <input type="text" name="user_id" value="<?php p($filters['user_id']); ?>"></label>
+    <label>Usuario ou nome <input type="text" name="query" value="<?php p($filters['query']); ?>"></label>
     <label>Status <input type="text" name="status" value="<?php p($filters['status']); ?>" placeholder="trial|active|past_due"></label>
     <label>Plano ID <input type="number" name="plan_id" value="<?php p((string)$filters['plan_id']); ?>"></label>
     <button type="submit">Filtrar</button>
@@ -27,23 +27,24 @@ $totalPages = max(1, (int)($_['totalPages'] ?? 1));
 <table class="grid">
     <thead>
         <tr>
-            <th>ID</th>
-            <th>UUID</th>
             <th>Usuario</th>
+            <th>Nome</th>
             <th>Plano</th>
             <th>Status</th>
             <th>Periodo</th>
+            <th>Proximo billing</th>
         </tr>
     </thead>
     <tbody>
-        <?php foreach ($subscriptions as $subscription): ?>
+        <?php foreach ($rows as $row): ?>
+            <?php $subscription = $row['subscription']; ?>
             <tr>
-                <td><?php p((string)$subscription->getId()); ?></td>
-                <td><?php p($subscription->getSubscriptionUuid()); ?></td>
-                <td><?php p($subscription->getUserId()); ?></td>
-                <td><?php p((string)$subscription->getPlanId()); ?></td>
-                <td><?php p($subscription->getStatus()); ?></td>
-                <td><?php p($subscription->getCurrentPeriodStart() ?? ''); ?> - <?php p($subscription->getCurrentPeriodEnd() ?? ''); ?></td>
+                <td><?php p($row['user']->getUID()); ?></td>
+                <td><?php p($row['user']->getDisplayName()); ?></td>
+                <td><?php p($row['plan'] ? $row['plan']->getName() : 'Sem assinatura'); ?></td>
+                <td><?php p($subscription ? $subscription->getStatus() : '-'); ?></td>
+                <td><?php p($subscription ? ($subscription->getCurrentPeriodStart() ?? '') : '-'); ?> - <?php p($subscription ? ($subscription->getCurrentPeriodEnd() ?? '') : '-'); ?></td>
+                <td><?php p($subscription ? ($subscription->getNextBillingDate() ?? '-') : '-'); ?></td>
             </tr>
         <?php endforeach; ?>
     </tbody>

@@ -21,4 +21,11 @@ class SubscriptionService {
 	public function countFiltered(array $filters): int {
 		return $this->mapper->countFiltered($filters);
 	}
+
+	/**
+	 * @param string[] $userIds
+	 */
+	public function findLatestByUserIds(array $userIds): array {
+		return $this->mapper->findLatestByUserIds($userIds);
+	}
 }
