@@ -7,18 +7,18 @@ $flash = $_['flash'] ?? null;
 $page = max(1, (int)($_['page'] ?? 1));
 $totalPages = max(1, (int)($_['totalPages'] ?? 1));
 $tabs = [
-\t['label' => 'Planos', 'route' => 'signature_billing.admin.plans'],
-\t['label' => 'Assinaturas', 'route' => 'signature_billing.admin.subscriptions'],
-\t['label' => 'Analytics', 'route' => 'signature_billing.admin.analytics'],
+    ['label' => 'Planos', 'route' => 'signature_billing.admin.plans'],
+    ['label' => 'Assinaturas', 'route' => 'signature_billing.admin.subscriptions'],
+    ['label' => 'Analytics', 'route' => 'signature_billing.admin.analytics'],
 ];
 $currentRoute = 'signature_billing.admin.plans';
 ?>
 
 <h2>Planos</h2>
 <nav class="signature-billing-tabs">
-\t<?php foreach ($tabs as $tab): ?>
-\t\t<a class="signature-billing-tab<?php if ($tab['route'] === $currentRoute) { print_unescaped(' active'); } ?>" href="<?php p(\OC::$server->getURLGenerator()->linkToRoute($tab['route'])); ?>"><?php p($tab['label']); ?></a>
-\t<?php endforeach; ?>
+    <?php foreach ($tabs as $tab): ?>
+        <a class="signature-billing-tab<?php if ($tab['route'] === $currentRoute) { print_unescaped(' active'); } ?>" href="<?php p(\OC::$server->getURLGenerator()->linkToRoute($tab['route'])); ?>"><?php p($tab['label']); ?></a>
+    <?php endforeach; ?>
 </nav>
 <?php if (is_array($flash)): ?>
 	<div class="signature-billing-notice <?php p($flash['type']); ?>"><?php p($flash['message']); ?></div>
