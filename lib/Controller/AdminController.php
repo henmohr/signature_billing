@@ -11,6 +11,8 @@ namespace OCA\SignatureBilling\Controller;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Http\RedirectResponse;
+use OCP\AppFramework\Http\Attribute\AdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\IRequest;
 use OCA\SignatureBilling\Service\PlanService;
 use OCA\SignatureBilling\Service\SubscriptionService;
@@ -26,6 +28,8 @@ class AdminController extends Controller {
 		parent::__construct($appName, $request);
 	}
 
+	#[AdminRequired]
+	#[NoCSRFRequired]
 	public function plans(): TemplateResponse {
 		$perPage = 10;
 		$page = max(1, (int)$this->request->getParam('page'));
@@ -73,6 +77,7 @@ class AdminController extends Controller {
 		);
 	}
 
+	#[AdminRequired]
 	public function savePlan(): RedirectResponse {
 		try {
 			$this->planService->save($this->request->getParams());
@@ -84,6 +89,7 @@ class AdminController extends Controller {
 		}
 	}
 
+	#[AdminRequired]
 	public function deletePlan(int $id): RedirectResponse {
 		try {
 			$this->planService->delete($id);
@@ -101,6 +107,8 @@ class AdminController extends Controller {
 		return \OC::$server->getURLGenerator()->linkToRoute('signature_billing.admin.plans', $params);
 	}
 
+	#[AdminRequired]
+	#[NoCSRFRequired]
 	public function subscriptions(): TemplateResponse {
 		$filters = [
 			'user_id' => trim((string)$this->request->getParam('user_id')),
@@ -129,6 +137,8 @@ class AdminController extends Controller {
 		);
 	}
 
+	#[AdminRequired]
+	#[NoCSRFRequired]
 	public function analytics(): TemplateResponse {
 		return new TemplateResponse($this->appName, 'admin/analytics', [], TemplateResponse::RENDER_AS_GUEST);
 	}
